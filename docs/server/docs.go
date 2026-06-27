@@ -563,6 +563,10 @@ const docTemplate = `{
                         "type": "array",
                         "uniqueItems": false
                     },
+                    "insecure_allow_http": {
+                        "description": "InsecureAllowHTTP permits an http:// issuer URL for non-localhost hosts.\nSet this only for in-cluster Kubernetes deployments where the network is\ntrusted (e.g. pod-to-service communication inside the same namespace).\nProduction deployments exposed outside the cluster MUST use https://.",
+                        "type": "boolean"
+                    },
                     "issuer": {
                         "description": "Issuer is the issuer identifier for this authorization server.\nThis will be included in the \"iss\" claim of issued tokens.\nMust be a valid HTTPS URL (or HTTP for localhost) without query, fragment, or trailing slash.",
                         "type": "string"
