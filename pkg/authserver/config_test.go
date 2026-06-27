@@ -21,12 +21,13 @@ func TestValidateIssuerURL(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
-		name    string
-		issuer  string
-		wantErr bool
-		errMsg  string
+		name              string
+		issuer            string
+		insecureAllowHTTP bool
+		wantErr           bool
+		errMsg            string
 	}{
-		// Valid
+		// Valid — strict mode (insecureAllowHTTP=false)
 		{name: "https", issuer: "https://example.com"},
 		{name: "https with port", issuer: "https://example.com:8443"},
 		{name: "https with path", issuer: "https://example.com/auth"},
@@ -35,7 +36,12 @@ func TestValidateIssuerURL(t *testing.T) {
 		{name: "http 127.0.0.1", issuer: "http://127.0.0.1:8080"},
 		{name: "http IPv6 loopback", issuer: "http://[::1]:8080"},
 
-		// Invalid
+		// Valid — insecureAllowHTTP=true permits http for non-localhost
+		{name: "http cluster-local insecure", issuer: "http://vmcp-foo.default.svc.cluster.local:4483", insecureAllowHTTP: true},
+		{name: "http private IP insecure", issuer: "http://10.0.0.1:4483", insecureAllowHTTP: true},
+		{name: "http non-localhost insecure", issuer: "http://example.com", insecureAllowHTTP: true},
+
+		// Invalid — strict mode
 		{name: "empty", issuer: "", wantErr: true, errMsg: "issuer is required"},
 		{name: "missing scheme", issuer: "example.com", wantErr: true, errMsg: "scheme is required"},
 		{name: "missing host", issuer: "https://", wantErr: true, errMsg: "host is required"},
@@ -49,7 +55,7 @@ func TestValidateIssuerURL(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			err := validateIssuerURL(tt.issuer)
+			err := validateIssuerURL(tt.issuer, tt.insecureAllowHTTP)
 			assertError(t, err, tt.wantErr, tt.errMsg)
 		})
 	}
